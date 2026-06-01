@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDoS Shield — Real-Time Detection</title>
+
+  <!-- Leaflet for the world map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="brand">
+    <span class="shield-icon">⬡</span>
+    <span class="brand-name">DDoS<span class="accent">Shield</span></span>
+    <span class="version">ML-Powered</span>
+  </div>
+  <div class="topbar-right">
+    <div class="status-dot" id="ws-dot" title="WebSocket"></div>
+    <span class="status-label" id="ws-label">Connecting…</span>
+    <span class="clock" id="clock"></span>
+  </div>
+</header>
+
+<!-- ── Metric Cards ─────────────────────────────────────────────────────── -->
+<section class="metrics-row">
+  <div class="metric-card" id="card-total">
+    <div class="metric-label">Total Requests</div>
+    <div class="metric-value" id="m-total">0</div>
+    <div class="metric-sub">All time</div>
+  </div>
+  <div class="metric-card danger" id="card-blocked">
+    <div class="metric-label">Blocked IPs</div>
+    <div class="metric-value" id="m-blocked">0</div>
+    <div class="metric-sub">Auto + manual</div>
+  </div>
+  <div class="metric-card warning" id="card-threats">
+    <div class="metric-label">Active Threats</div>
+    <div class="metric-value" id="m-threats">0</div>
+    <div class="metric-sub">Suspicious IPs</div>
+  </div>
+  <div class="metric-card info" id="card-model">
+    <div class="metric-label">Model Status</div>
+    <div class="metric-value" id="m-model">—</div>
+    <div class="metric-sub" id="m-samples">0 samples</div>
+  </div>
+  <div class="metric-card" id="card-ips">
+    <div class="metric-label">Active IPs</div>
+    <div class="metric-value" id="m-ips">0</div>
+    <div class="metric-sub">In window</div>
+  </div>
+</section>
+
+<!-- ── Main Layout ──────────────────────────────────────────────────────── -->
+<div class="main-grid">
+
+  <!-- LEFT: Chart + Map ──────────────────────────────────────────────── -->
+  <div class="left-col">
+
+    <!-- Traffic graph -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Live Traffic</span>
+        <span class="panel-badge" id="traffic-rps">0 req/s</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="traffic-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- World map heatmap -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Geographic Threat Map</span>
+        <span class="panel-badge green">Live</span>
+      </div>
+      <div id="world-map"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Threat table + Alert feed ─────────────────────────────── -->
+  <div class="right-col">
+
+    <!-- IP Threat Table -->
+    <div class="panel" id="panel-threats">
+      <div class="panel-header">
+        <span class="panel-title">IP Threat Table</span>
+        <input class="search-box" id="ip-search" placeholder="Filter IP…" />
+      </div>
+      <div class="table-wrap">
+        <table class="threat-table">
+          <thead>
+            <tr>
+              <th>IP Address</th>
+              <th>Country</th>
+              <th>Req/s</th>
+              <th>ML Confidence</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="threat-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Alert Feed -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Alert Feed</span>
+        <button class="btn-clear" id="clear-alerts">Clear</button>
+      </div>
+      <div class="alert-feed" id="alert-feed"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Bottom Row: Blacklist / Whitelist + Settings ────────────────────── -->
+<div class="bottom-grid">
+
+  <!-- Access List Manager -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Access List Manager</span>
+    </div>
+    <div class="list-controls">
+      <input class="text-input" id="list-ip" placeholder="IP address…" />
+      <input class="text-input" id="list-reason" placeholder="Reason (optional)" />
+      <div class="btn-group">
+        <button class="btn btn-danger" id="btn-block">Block</button>
+        <button class="btn btn-success" id="btn-whitelist">Whitelist</button>
+        <button class="btn btn-neutral" id="btn-unblock">Remove</button>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:180px">
+      <table class="threat-table">
+        <thead>
+          <tr><th>IP</th><th>List</th><th>Reason</th><th>Added</th><th></th></tr>
+        </thead>
+        <tbody id="access-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Detection Settings</span>
+      <button class="btn btn-teal" id="btn-save-settings">Save</button>
+    </div>
+    <div class="settings-grid">
+      <label>Rate Threshold (req/s)
+        <input type="number" class="setting-input" id="s-rps" min="1" max="10000" step="1" value="50" />
+      </label>
+      <label>ML Block Threshold (%)
+        <input type="number" class="setting-input" id="s-ml-thresh" min="0" max="100" step="1" value="60" />
+      </label>
+      <label>ML Contamination (0.01–0.5)
+        <input type="number" class="setting-input" id="s-contamination" min="0.01" max="0.5" step="0.01" value="0.1" />
+      </label>
+      <label class="toggle-label">Auto-Block
+        <label class="toggle">
+          <input type="checkbox" id="s-autoblock" checked />
+          <span class="slider"></span>
+        </label>
+      </label>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-teal" id="btn-retrain">Force Retrain</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Scripts ────────────────────────────────────────────────────────────── -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>
