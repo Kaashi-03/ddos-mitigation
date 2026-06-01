@@ -1,0 +1,381 @@
+/* ── Reset & Base ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep:    #080e1a;
+  --bg-panel:   #0d1525;
+  --bg-card:    #111d33;
+  --bg-hover:   #162240;
+  --border:     #1e3055;
+  --teal:       #00e5cc;
+  --teal-dim:   #00b5a0;
+  --amber:      #ffb300;
+  --red:        #ff3b5c;
+  --green:      #00e676;
+  --blue:       #2979ff;
+  --text-pri:   #e0eaff;
+  --text-sec:   #7a94c0;
+  --text-dim:   #3d5280;
+  --font:       'Segoe UI', system-ui, sans-serif;
+  --radius:     8px;
+  --radius-lg:  14px;
+}
+
+html, body {
+  background: var(--bg-deep);
+  color: var(--text-pri);
+  font-family: var(--font);
+  font-size: 13px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ── Top Bar ───────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 54px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.shield-icon { font-size: 22px; color: var(--teal); filter: drop-shadow(0 0 8px var(--teal)); }
+.brand-name { font-size: 18px; font-weight: 700; letter-spacing: .5px; color: var(--text-pri); }
+.brand-name .accent { color: var(--teal); }
+.version {
+  font-size: 10px; background: var(--teal); color: #000;
+  padding: 2px 7px; border-radius: 20px; font-weight: 700; letter-spacing:.5px;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.status-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--text-dim); transition: background .4s;
+}
+.status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.status-dot.offline { background: var(--red); }
+.status-label { color: var(--text-sec); font-size: 12px; }
+.clock { color: var(--teal); font-family: monospace; font-size: 13px; letter-spacing: 1px; }
+
+/* ── Metrics Row ───────────────────────────────────────────────────────── */
+.metrics-row {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+
+.metric-card {
+  flex: 1 1 160px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.metric-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--teal);
+}
+.metric-card.danger::before  { background: var(--red); }
+.metric-card.warning::before { background: var(--amber); }
+.metric-card.info::before    { background: var(--blue); }
+
+.metric-label { font-size: 11px; color: var(--text-sec); text-transform: uppercase; letter-spacing: .8px; }
+.metric-value { font-size: 32px; font-weight: 700; color: var(--text-pri); margin: 4px 0 2px; line-height: 1; }
+.metric-sub   { font-size: 11px; color: var(--text-dim); }
+
+/* ── Main Grid ─────────────────────────────────────────────────────────── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 16px 12px;
+}
+@media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+
+.left-col, .right-col { display: flex; flex-direction: column; gap: 12px; }
+
+/* ── Panels ────────────────────────────────────────────────────────────── */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.panel-title { font-weight: 600; font-size: 13px; color: var(--text-pri); letter-spacing: .3px; }
+.panel-badge {
+  font-size: 11px; font-weight: 600;
+  background: rgba(0,229,204,.12); color: var(--teal);
+  padding: 3px 9px; border-radius: 20px;
+  border: 1px solid rgba(0,229,204,.25);
+}
+.panel-badge.green { background: rgba(0,230,118,.12); color: var(--green); border-color: rgba(0,230,118,.25); }
+
+/* ── Chart ─────────────────────────────────────────────────────────────── */
+.chart-wrap {
+  padding: 12px 16px;
+  height: 200px;
+}
+#traffic-chart { width: 100% !important; height: 100% !important; }
+
+/* ── World Map ─────────────────────────────────────────────────────────── */
+#world-map {
+  height: 280px;
+  background: #060e1c;
+}
+
+/* Override Leaflet tiles to dark style via CSS filter */
+.leaflet-tile { filter: invert(1) hue-rotate(180deg) saturate(0.4) brightness(0.85); }
+.leaflet-container { background: #060e1c; }
+
+/* ── Threat Table ──────────────────────────────────────────────────────── */
+.table-wrap { overflow-y: auto; max-height: 320px; }
+
+.threat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.threat-table th {
+  position: sticky; top: 0;
+  background: var(--bg-card);
+  color: var(--text-sec);
+  text-transform: uppercase; letter-spacing: .6px;
+  font-size: 10px; font-weight: 600;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.threat-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid rgba(30,48,85,.5);
+  vertical-align: middle;
+}
+.threat-table tr:hover td { background: var(--bg-hover); }
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+.badge-blocked    { background: rgba(255,59,92,.15);  color: var(--red);   border: 1px solid rgba(255,59,92,.4); }
+.badge-suspicious { background: rgba(255,179,0,.12);  color: var(--amber); border: 1px solid rgba(255,179,0,.35); }
+.badge-normal     { background: rgba(0,230,118,.10);  color: var(--green); border: 1px solid rgba(0,230,118,.3); }
+.badge-whitelisted{ background: rgba(41,121,255,.12); color: var(--blue);  border: 1px solid rgba(41,121,255,.3); }
+
+/* ML confidence bar */
+.conf-bar-wrap { display: flex; align-items: center; gap: 6px; }
+.conf-bar-bg   { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.conf-bar-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+.conf-pct      { font-size: 11px; color: var(--text-sec); min-width: 32px; text-align: right; }
+
+/* Row action buttons */
+.row-btn {
+  background: none; border: 1px solid var(--border); color: var(--text-sec);
+  padding: 2px 7px; border-radius: 4px; cursor: pointer; font-size: 10px;
+  transition: all .15s; margin-right: 3px;
+}
+.row-btn:hover { border-color: var(--teal); color: var(--teal); }
+.row-btn.block:hover { border-color: var(--red); color: var(--red); }
+
+/* ── Alert Feed ────────────────────────────────────────────────────────── */
+.alert-feed {
+  padding: 8px 12px;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border-left: 3px solid var(--border);
+  background: rgba(13,21,37,.7);
+  animation: slideIn .3s ease;
+}
+.alert-item.critical { border-left-color: var(--red); }
+.alert-item.medium   { border-left-color: var(--amber); }
+.alert-item.low      { border-left-color: var(--blue); }
+
+.alert-severity {
+  font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 3px; white-space: nowrap; margin-top: 1px;
+}
+.alert-severity.critical { background: rgba(255,59,92,.2);  color: var(--red); }
+.alert-severity.medium   { background: rgba(255,179,0,.15); color: var(--amber); }
+.alert-severity.low      { background: rgba(41,121,255,.15);color: var(--blue); }
+
+.alert-body { flex: 1; min-width: 0; }
+.alert-msg  { color: var(--text-pri); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert-ts   { color: var(--text-dim); font-size: 10px; margin-top: 2px; }
+
+/* ── Bottom Grid ───────────────────────────────────────────────────────── */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 16px 20px;
+}
+@media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+/* ── Access List Controls ──────────────────────────────────────────────── */
+.list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.text-input {
+  flex: 1 1 160px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-pri);
+  padding: 7px 11px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  outline: none;
+  transition: border-color .15s;
+}
+.text-input:focus { border-color: var(--teal); }
+
+.btn-group { display: flex; gap: 6px; }
+.btn {
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-size: 12px; font-weight: 600;
+  transition: opacity .15s;
+}
+.btn:hover { opacity: .85; }
+.btn-danger  { background: var(--red);   color: #fff; }
+.btn-success { background: var(--green); color: #000; }
+.btn-neutral { background: var(--border); color: var(--text-pri); }
+.btn-teal    { background: var(--teal);  color: #000; }
+.btn-clear   {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-sec); padding: 3px 10px; border-radius: 4px;
+  cursor: pointer; font-size: 11px;
+}
+.btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+/* ── Settings ──────────────────────────────────────────────────────────── */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.settings-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-sec);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.setting-input {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-pri);
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+}
+.setting-input:focus { border-color: var(--teal); }
+
+.toggle-label { flex-direction: row !important; align-items: center; justify-content: space-between; }
+
+/* Toggle switch */
+.toggle { position: relative; display: inline-block; width: 40px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0;
+  background: var(--border);
+  border-radius: 22px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform .2s;
+}
+.toggle input:checked + .slider { background: var(--teal); }
+.toggle input:checked + .slider::before { transform: translateX(18px); }
+
+/* ── Search box ────────────────────────────────────────────────────────── */
+.search-box {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  color: var(--text-pri);
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  outline: none;
+  width: 140px;
+}
+.search-box:focus { border-color: var(--teal); }
+
+/* ── Animations ────────────────────────────────────────────────────────── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .5; }
+}
+.pulsing { animation: pulse 1.5s infinite; }
+
+/* ── Leaflet popup dark style ──────────────────────────────────────────── */
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card) !important;
+  color: var(--text-pri) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,.5) !important;
+}
+.leaflet-popup-tip { background: var(--bg-card) !important; }
